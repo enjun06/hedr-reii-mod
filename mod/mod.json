@@ -1,0 +1,18 @@
+{
+  "place": "none",
+  "title": "Reii",
+  "focusable": true,
+  "palette": [
+    { "title": "Reii: Buka atau tutup reii", "command": "layout.toggle", "args": { "id": "coordinator" }, "group": "Reii", "words": "chat" },
+    { "title": "Reii: Buka atau tutup worker", "command": "reii.worker", "group": "Reii" },
+    { "title": "Reii: Tab project berikutnya", "command": "reii.tab", "group": "Reii", "words": "diff changes" },
+    { "title": "Reii: Split terminal ke kanan", "command": "reii.splitRight", "group": "Reii", "words": "pane" },
+    { "title": "Reii: Split terminal ke bawah", "command": "reii.splitDown", "group": "Reii", "words": "pane" },
+    { "title": "Reii: Tutup pane terminal", "command": "reii.closePane", "group": "Reii", "words": "close" },
+    { "title": "Reii: Semua shortcut", "command": "reii.help", "group": "Reii", "words": "bantuan keys" },
+    { "title": "Reii: Ganti light atau dark", "command": "reii.theme", "group": "Reii", "words": "tema" },
+    { "title": "Reii: Setting tampilan", "command": "reii.settings", "group": "Reii", "words": "warna palet base color" },
+    { "title": "Reii: Pilih project", "command": "reii.projects", "group": "Reii" },
+    { "title": "Reii: Refresh data", "command": "reii.refresh", "group": "Reii" }
+  ]
+}

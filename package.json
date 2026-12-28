@@ -1,0 +1,6 @@
+{
+  "name": "herdr-reii-mod",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Reii",
+  "titlebar": "none",
+  "theme": {
+    "light": "reii",
+    "dark": "reii"
+  },
+  "traffic_lights": [
+    12,
+    14
+  ],
+  "background": "chrome",
+  "terminal_padding": [
+    8,
+    12
+  ],
+  "resizable": false,
+  "children": [
+    {
+      "id": "bar",
+      "type": "block",
+      "size": {
+        "px": 44
+      },
+      "window_drag": true,
+      "content": {
+        "mod": "reii",
+        "props": {
+          "view": "bar"
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "gap": 10,
+      "padding": [
+        10,
+        10
+      ],
+      "children": [
+        {
+          "id": "coordinator",
+          "type": "column",
+          "size": {
+            "weight": 0.62
+          },
+          "min": 320,
+          "background": "background",
+          "radius": 0,
+          "border": {
+            "width": 1,
+            "color": "border"
+          },
+          "focus": {
+            "border": {
+              "width": 1,
+              "color": "accent"
+            }
+          },
+          "children": [
+            {
+              "id": "head",
+              "type": "block",
+              "size": {
+                "px": 64
+              },
+              "content": {
+                "mod": "reii",
+                "props": {
+                  "view": "head"
+                }
+              }
+            },
+            {
+              "id": "chat",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "content": {
+                "agent": "focused"
+              }
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "type": "stack",
+          "active": "overview",
+          "size": {
+            "weight": 1
+          },
+          "min": 480,
+          "children": [
+            {
+              "id": "overview",
+              "type": "block",
+              "content": {
+                "mod": "reii",
+                "props": {
+                  "view": "main"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foot",
+      "type": "block",
+      "size": {
+        "px": 34
+      },
+      "content": {
+        "mod": "reii",
+        "props": {
+          "view": "foot"
+        }
+      }
+    }
+  ]
+}

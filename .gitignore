@@ -1,0 +1,6 @@
+state/
+.superpowers/
+node_modules/
+
+# Tipe bawaan Herdr; salin dari ~/.config/herdr-app/gpui-kit.d.ts untuk bantuan editor.
+mod/gpui-kit.d.ts

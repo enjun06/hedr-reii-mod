@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(//**/.env)",
+      "Bash(git push*)",
+      "Bash(git -C * push*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh pr create*)",
+      "Bash(*db:migrate:undo*)",
+      "Bash(*/.env)",
+      "Bash(* .env)",
+      "PowerShell(git push*)",
+      "PowerShell(git -C * push*)",
+      "PowerShell(gh pr merge*)",
+      "PowerShell(gh pr create*)",
+      "PowerShell(*db:migrate:undo*)",
+      "PowerShell(*/.env)",
+      "PowerShell(*\\.env)",
+      "PowerShell(* .env)"
+    ]
+  }
+}
