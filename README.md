@@ -119,7 +119,7 @@ Tanpa Tagteam, kolom ticket kosong. Terminal, server, token, PR, dan chat tetap 
 
 ## Yang perlu lu tahu
 
-- Refresh Tagteam memakai kuota Claude: satu panggilan Haiku yang hanya boleh memakai tool baca.
+- Refresh Tagteam memakai kuota Claude: satu panggilan Haiku yang hanya boleh memakai tool baca. Selama panel terlihat, ticket diambil tiap 1 menit dan data lengkap tiap 15 menit.
 - Biaya yang tampil adalah estimasi setara harga API, bukan tagihan langganan.
 - Worker berjalan dalam auto mode. Push, PR, merge, dan membaca `.env` diblokir di `config/worker-settings.json`. Itu mencegah kesalahan biasa, bukan sandbox.
 - **Stop** pada server mematikan paksa prosesnya beserta anaknya.

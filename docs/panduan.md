@@ -31,7 +31,7 @@ Tab **Perubahan** di tiap project berisi file yang belum di-commit dan commit di
 
 ## Tagteam dan kuota
 
-- Data Tagteam diambil oleh satu proses `claude -p` (Haiku) yang hanya boleh memanggil tool baca. Satu refresh sekitar 20 detik dan memakai kuota Claude. Otomatis hanya saat layout dibuka dengan data lebih tua dari 15 menit; selain itu tekan `r` atau klik **Refresh**.
+- Data Tagteam diambil oleh satu proses `claude -p` (Haiku) yang hanya boleh memanggil tool baca. Tiap refresh memakai kuota Claude. Selama panel terlihat, daftar ticket diambil tiap 1 menit dan semuanya (termasuk security, docs, feedback, laporan maintenance, dan jam kerja) tiap 15 menit. Tekan `r` atau klik **Refresh** untuk mengambil semuanya sekarang, sekitar 20 detik. Jeda ticket diatur di `TICKETS_EVERY` dalam `mod/store.js`; setelah mengubahnya jalankan `node scripts/install.mjs`.
 - Detail ticket diambil saat `Enter` atau **Detail lengkap**, bukan saat menelusuri daftar.
 - Kuota 5 jam dan mingguan dibaca dari `claude -p "/usage"` tiap 5 menit, tanpa panggilan model. Formatnya tidak didokumentasikan Anthropic, jadi bisa berubah; kalau tidak dikenal tampil `-`.
 - Sisa kredit API tidak punya jalur resmi untuk dibaca script. Tombol **Kredit API** membuka halaman billing.
@@ -46,6 +46,7 @@ Server berlabel **gabungan** tidak punya tombol Stop, karena perintah yang sama 
 - `Ctrl+?` menampilkan semua shortcut. Baris bawah hanya menampilkan yang berguna di area aktif.
 - Maintenance dan Bug hanya berisi ticket yang di-assign ke lu. Feature menampilkan semua; `Enter` membuka story-nya, `Esc` kembali.
 - **Kerjain** (atau `c`) mengirim kode ticket ke coordinator. Kalau belum jalan, coordinator dijalankan sebagai Claude Code bernama `coordinator` (Sonnet, effort low, mode izin manual). Dia mengajukan rencana dan menunggu persetujuan sebelum menjalankan worker.
+- Kalau agent di coordinator ditutup (`/exit`), panelnya menjadi terminal biasa, jadi `claude` bisa dijalankan lagi di situ. Kalau terminalnya ikut mati, shell baru dibuka di folder induk Reii.
 - Tugas tanpa ticket bisa diketik langsung di coordinator; sebut project dan repo-nya.
 - Aturan kerjanya ada di `prompts/coordinator.md`, model dan effort di `scripts/coordinator.mjs`. Perubahan berlaku di sesi coordinator berikutnya.
 - `Alt+→` atau `Alt+L` pindah ke kanan, `Alt+←` atau `Alt+H` balik ke reii (nama tampilan coordinator).
@@ -57,12 +58,12 @@ Server berlabel **gabungan** tidak punya tombol Stop, karena perintah yang sama 
 - `Alt+W` menampilkan semuanya. **Buka** menampilkan terminalnya untuk dibaca dan dibalas. **Stop** (klik dua kali) mematikan terminalnya saja.
 - Tiap worker bekerja di `.worktrees/<repo>/<task>` di folder induk Reii dengan branch bernama sama. Worktree tidak dihapus otomatis; hapus dengan `git worktree remove` dari repo-nya.
 - Push, PR, merge, rollback migration, dan membaca `.env` diblokir di `config/worker-settings.json`. Ini mencegah kesalahan biasa, bukan sandbox.
-- Saat selesai, worker mengirim ringkasan ke coordinator yang menjalankannya. Laporan lengkap tetap di terminalnya.
+- Saat selesai, worker mengirim ringkasan ke coordinator yang menjalankannya. Coordinator menyebutnya dalam satu baris; bilang "laporan" untuk detail dan pertanyaannya. Laporan lengkap tetap di terminalnya, yang ditutup saat worker baru dijalankan kalau sudah selesai lebih dari 10 menit dan tidak ada pertanyaan tersisa.
 - Aturan kerjanya ada di `prompts/worker.md`.
-- Minta "cek ..." ke coordinator menjalankan worker cek (`scripts/check.mjs`, tampil sebagai `cek-<task>`) tanpa persetujuan. Dia membaca langsung di folder repo, tidak bisa memakai tool edit, dan menanyakan hal yang butuh izin lewat panel Worker. Aturannya di `prompts/check.md`.
+- Minta "cek ..." ke coordinator tidak butuh persetujuan. Cek ringan, baca spec, dan edit Tagteam yang sudah lu setujui dikerjakan subagent background, tanpa terminal dan tidak tampil di panel Worker. Cek panjang memakai worker cek (`scripts/check.mjs`, tampil sebagai `cek-<task>`). Worker cek membaca langsung di folder repo, tidak bisa memakai tool edit, dan menanyakan hal yang butuh izin lewat panel Worker. Aturannya di `prompts/check.md`.
 
 ## Avatar
 
 - Santai: gambar idle memantul senang. Kerja: mengangguk cepat, cahaya mengelilingi segi enam. Selesai: lompat dan confetti selama 5 detik, lalu kembali santai. Butuh jawaban lu: bergetar dengan garis kuning.
 - Mengganti gambar: timpa `art/idle.png`, `art/work.png`, atau `art/done.png`, sesuaikan potongan dan warna latarnya di `MOODS` dalam `scripts/avatar.py`, lalu jalankan `python scripts/avatar.py` (butuh Pillow) dan install ulang.
-- Animasi bisa dimatikan di setting tampilan (ikon slider di kanan atas).
+- Avatar bergerak 2,5 detik saat suasananya berubah, lalu diam. Gerak avatar dan spinner bisa dimatikan lewat **Avatar & spinner** di setting tampilan (ikon slider di kanan atas); switch dan transisi panel tetap bergerak.
