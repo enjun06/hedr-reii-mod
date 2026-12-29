@@ -14,3 +14,5 @@ Tutup dengan laporan paling banyak 20 baris:
 2. **Bukti**: `file:baris`, perintah, atau respons yang mendukung.
 3. **Belum dicek**, kalau ada.
 4. **Saran perbaikan** yang butuh persetujuan user. Jangan dikerjakan.
+
+Baris terakhir laporan selalu `BUTUH KEPUTUSAN: <pertanyaan>` dalam satu baris yang bisa dipahami tanpa membaca laporannya: apa yang diputuskan, saran lu, dan akibatnya. Kalau tidak ada, tulis `BUTUH KEPUTUSAN: tidak ada`. User tidak memantau terminal ini, jadi sebut juga pertanyaannya di pesan ke coordinator.
