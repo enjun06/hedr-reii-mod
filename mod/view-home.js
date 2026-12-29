@@ -93,10 +93,12 @@ function projectsTile(view, projects, prs) {
       .children(rows.map((r, i) => {
         const part = tagteam?.projects?.[projects[i].tagteam];
         const seen = overview(part, jakartaDay());
+        // Kolomnya diambil di waktu berbeda; yang tampil umur data tertua.
+        const at = Math.min(...[part?.mine, part?.report, part?.security].map((p) => p?.at).filter(Boolean));
         const failed = r.missing ? "Folder tidak ada" : r.error ?? (!projects[i].tagteam ? "Tanpa Tagteam" : [part?.mine, part?.report, part?.security].find((p) => p?.error)?.error);
         return view.row(`ws-${r.id}`, false, h_flex().w(120).flex_none().child(badge(r.name, r.color)),
           ...COLUMNS.map(([key, , tone]) => number(seen[key], tone)), number(r.prOpen, "info"), number(r.ciFail, "err"),
-          div().w(110).flex_none().truncate().text_color(failed ? c.warn : c.dim).child(failed ?? ago(part?.mine?.at ?? r.at, Date.now())))
+          div().w(110).flex_none().truncate().text_color(failed ? c.warn : c.dim).child(failed ?? ago(Number.isFinite(at) ? at : r.at, Date.now())))
           .on_click((_e, cx) => { setShared("reii.ws", i + 1); cx.notify(); });
       }))
       .when(!rows.length, (el) => el.child(view.note(projectState().error ?? "Belum ada project. Klik Pilih project."))));

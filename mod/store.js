@@ -109,23 +109,36 @@ async function refreshPrsToday() {
   setShared("reii.prsToday", { ...next, day });
 }
 
-const TAGTEAM_FRESH = 15 * 60_000;
+/** Jeda fetch ticket otomatis selama panel terlihat. Tiap fetch memakai kuota Claude. */
+const TICKETS_EVERY = 60_000;
+/** Jeda fetch lengkap otomatis: ticket beserta security, docs, feedback, laporan maintenance, dan jam kerja. */
+const TAGTEAM_EVERY = 15 * 60_000;
 
-/** Memakai kuota Claude, jadi otomatis hanya saat layout dibuka dengan data lama; selain itu atas permintaan user. */
-export async function refreshTagteam({ onlyStale = false } = {}) {
-  if (checking() || inFlight(shared("reii.tagteamBusy"))) return;
-  const old = shared("reii.tagteam");
+/**
+ * `auto` memilih sendiri fetch ringan atau lengkap; permintaan user selalu lengkap.
+ * `tagteamRun` mencegah fetch menumpuk. `tagteamBusy` untuk layar: hanya diisi kalau user meminta atau datanya belum ada.
+ */
+export async function refreshTagteam({ auto = false } = {}) {
+  if (checking()) return;
   const keys = [...new Set(projectState().projects.filter((p) => p.enabled !== false && p.tagteam).map((p) => p.tagteam))];
   if (!keys.length) return;
-  const missing = keys.some((key) => !old?.projects?.[key]?.mine);
-  if (onlyStale && !missing && Date.now() - (old?.tried ?? 0) < TAGTEAM_FRESH) return;
-  setShared("reii.tagteamBusy", Date.now());
+  if (!auto) setShared("reii.tagteamBusy", Date.now());
+  if (inFlight(shared("reii.tagteamRun"))) return;
+  const old = shared("reii.tagteam");
+  const wanted = inFlight(shared("reii.tagteamBusy")) || keys.some((key) => !old?.projects?.[key]?.mine);
+  const full = wanted || Date.now() - (old?.tried ?? 0) >= TAGTEAM_EVERY;
+  if (wanted) setShared("reii.tagteamBusy", Date.now());
+  setShared("reii.tagteamRun", Date.now());
   try {
-    const { data, error } = await runScript("tagteam", ["refresh", ...keys], 120_000);
-    setBig("reii.tagteam", { ...(data ? mergeTagteam(old, data, keys, Date.now()) : { ...old, projects: old?.projects ?? {} }), error, tried: Date.now() });
+    const { data, error } = await runScript("tagteam", [full ? "refresh" : "tickets", ...keys], 120_000);
+    // Tanpa hasil pun bagian project tetap dibuat, supaya fetch lengkap yang gagal tidak diulang tiap menit.
+    setBig("reii.tagteam", { ...mergeTagteam(old, data ?? {}, keys, Date.now(), !full), error: full || !error ? error : old.error, tried: full ? Date.now() : old.tried });
   } finally {
-    setShared("reii.tagteamBusy", 0);
+    setShared("reii.tagteamRun", 0);
+    if (full) setShared("reii.tagteamBusy", 0);
   }
+  // Permintaan user yang datang saat fetch ringan berjalan.
+  if (!full && inFlight(shared("reii.tagteamBusy"))) await refreshTagteam({ auto: true });
 }
 
 export async function loadTicket(ref) {
@@ -137,6 +150,7 @@ const JOBS = [
   { every: 15_000, work: refreshChanges },
   { every: 20_000, work: refreshServers },
   { every: 60_000, work: refreshTokens },
+  { every: TICKETS_EVERY, work: () => refreshTagteam({ auto: true }) },
   { every: 120_000, work: () => refreshPrs(projectState().projects) },
   { every: 300_000, work: refreshQuota },
   { every: 300_000, work: refreshPrsToday },
@@ -157,8 +171,8 @@ export function refreshStale(now = Date.now()) {
 export async function refreshAll() {
   await loadProjects();
   for (const job of JOBS) job.last = 0;
-  refreshStale();
   refreshTagteam().catch(() => {});
+  refreshStale();
 }
 
 /** Mengirim kode ticket ke coordinator; dia mengajukan rencana dulu, belum mengerjakan apa pun. */
@@ -167,11 +181,16 @@ export async function askCoordinator(ref, project) {
   return data?.error || error ? { error: data?.error ?? error } : { terminal: data?.terminal };
 }
 
-export async function newShell(project) {
+async function runShell(args) {
   try {
-    const { code, stdout, stderr } = await exec("hc", ["run", "--bg", "--json", "--no-parent", "--label", `reii.shell=${project.id}`, "--cwd", shellFolder(project)], { timeout: 15_000 });
+    const { code, stdout, stderr } = await exec("hc", ["run", "--bg", "--json", "--no-parent", ...args], { timeout: 15_000 });
     return code === 0 ? { terminal: JSON.parse(stdout).address } : { error: stderr.trim() || `hc keluar dengan kode ${code}` };
   } catch (e) {
     return { error: String(e.message ?? e) };
   }
 }
+
+export const newShell = (project) => runShell(["--label", `reii.shell=${project.id}`, "--cwd", shellFolder(project)]);
+
+/** Shell pengganti di panel reii, di folder yang sama dengan coordinator. */
+export const reiiShell = () => runShell(["--cwd", ROOT.slice(0, ROOT.lastIndexOf("/"))]);

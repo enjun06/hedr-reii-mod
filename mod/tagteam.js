@@ -4,17 +4,19 @@ export const PREFIX = "mcp__claude_ai_Tagteam__";
 const PARTS = { items: "list_work_items", mine: "my_work_items", report: "get_maintenance_report", security: "security_overview", findings: "security_findings", docs: "docflow_list", feedback: "docflow_open_feedback" };
 const ME = { today: "get_today", log: "get_work_log" };
 
-export function planCalls(keys, day) {
+/** `light` hanya daftar ticket: semua ticket dan milik user. */
+export function planCalls(keys, day, light = false) {
   const args = (name, project) => ({
     list_work_items: { project, limit: 200 },
     my_work_items: { project, assignee: "me", limit: 200 },
     get_maintenance_report: { project, from: day },
     security_findings: { project, environment: "production" },
   })[name] ?? { project };
-  return [
+  const calls = [
     ...Object.values(ME).map((name) => ({ id: name, name, args: {} })),
     ...keys.flatMap((key) => Object.values(PARTS).map((name) => ({ id: `${key}:${name}`, name: name === PARTS.mine ? PARTS.items : name, args: args(name, key) }))),
   ];
+  return light ? calls.filter((c) => c.name === PARTS.items) : calls;
 }
 
 const isList = (value, ...fields) => Array.isArray(value) && value.every((v) => fields.every((f) => typeof v?.[f] === "string"));
@@ -64,11 +66,11 @@ export function collect(calls, lines, readSaved = () => null) {
   return { results, done };
 }
 
-/** Yang gagal memakai data lama beserta waktunya. */
-export function mergeTagteam(old, results, keys, now) {
+/** Yang gagal memakai data lama beserta waktunya. `quiet`: kegagalannya tidak dicatat selama data lama masih ada. */
+export function mergeTagteam(old, results, keys, now, quiet = false) {
   const pick = (names, prefix, before) => Object.fromEntries(Object.entries(names).map(([part, name]) => {
     const next = results[prefix + name];
-    if (!next) return [part, before?.[part] ?? { data: null, error: null, at: null }];
+    if (!next || (quiet && !next.data && before?.[part]?.data)) return [part, before?.[part] ?? { data: null, error: null, at: null }];
     return [part, next.data ? { data: next.data, error: null, at: now } : { data: before?.[part]?.data ?? null, error: next.error, at: before?.[part]?.at ?? null }];
   }));
   return {

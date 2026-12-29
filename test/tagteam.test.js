@@ -13,6 +13,12 @@ test("hanya tool baca, sekali per project", () => {
   assert.deepEqual(calls.find((c) => c.id === "AAA:get_maintenance_report").args, { project: "AAA", from: "2026-01-15" });
 });
 
+test("rencana ringan hanya daftar ticket, dua panggilan per project", () => {
+  assert.deepEqual(planCalls(["AAA", "BBB"], "2026-01-15", true).map((c) => [c.id, c.name, c.args.assignee]), [
+    ["AAA:list_work_items", "list_work_items", undefined], ["AAA:my_work_items", "list_work_items", "me"],
+    ["BBB:list_work_items", "list_work_items", undefined], ["BBB:my_work_items", "list_work_items", "me"]]);
+});
+
 test("hasil dicocokkan lewat argumen, bukan urutan", () => {
   const { results } = collect(calls, [use("1", "docflow_list", { project: "BBB" }), use("2", "docflow_list", { project: "AAA" }), result("1", { flows: [{ id: "b", title: "B", url: "u" }] }), result("2", { flows: [] })]);
   assert.equal(results["BBB:docflow_list"].data.flows[0].id, "b");

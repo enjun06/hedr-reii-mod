@@ -51,7 +51,7 @@ export class SettingsView {
       .border_color(on ? c.accent : c.border).bg(on ? c.hover : c.raised).text_color(on ? c.fg : c.muted).cursor_pointer()
       .hover((s) => s.bg(c.hover)).on_click((_e, cx) => this.apply(change, cx)).children(inner);
     const row = (label, ...inner) => h_flex().gap(8).items_center()
-      .child(div().w(96).flex_none().text_color(c.muted).child(label)).children(inner);
+      .child(div().w(120).flex_none().text_color(c.muted).child(label)).children(inner);
     const dot = (color) => div().size(12).flex_none().rounded(3).border_1().border_color(c.border).bg(color);
 
     return v_flex().id("settings").track_focus(this.handle).w_full().min_h(0).p(18).gap(14).rounded(12).bg(c.surface)
@@ -67,8 +67,8 @@ export class SettingsView {
       .children(Object.entries(FIELDS).map(([field, label]) => v_flex().gap(4)
         .child(row(label, dot(l[l.mode][field]), Input.new(this.inputs[field]).h(30).w(130).px(8).rounded(8).border_1()
           .border_color(this.bad[field] ? c.err : c.border).bg(c.bg).text_size(12).text_color(c.fg)))
-        .when(this.bad[field], (el) => el.child(div().pl(104).text_color(c.err).child("Kode warna belum benar, contoh #c6f24e")))))
-      .child(row("Animasi",
+        .when(this.bad[field], (el) => el.child(div().pl(128).text_color(c.err).child("Kode warna belum benar, contoh #c6f24e")))))
+      .child(row("Avatar & spinner",
         choice("motion-on", l.motion, { motion: true }, "Nyala"), choice("motion-off", !l.motion, { motion: false }, "Mati")))
       .when(theme().background !== c.surface, (el) => el.child(h_flex().gap(10).items_center()
         .child(div().flex_1().text_color(c.warn).child("Tema terminal sedang diatur dari Herdr"))

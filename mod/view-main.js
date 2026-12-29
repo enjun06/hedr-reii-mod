@@ -3,7 +3,7 @@ import { InputState, VirtualListScrollHandle, h_flex, v_flex } from "gpui-base";
 import { readShared } from "./look.js";
 import { agents, nextCommand, run, setShared, settings, terminals } from "herdr";
 import { hours, tagteamNeeds } from "./explorer.js";
-import { focusReii, openPanes } from "./panes.js";
+import { focusReii, openPanes, showAgent } from "./panes.js";
 import { askCoordinator, loadTicket, projectState, refreshAll, refreshChanges, stopServer } from "./store.js";
 import { MONO, badge, button, drift, glide, icon, palette, spinner, tile } from "./ui.js";
 import { projectPage, projectTabs, slotOf } from "./view-explorer.js";
@@ -44,7 +44,7 @@ export class MainView {
 
   act(item, cx) {
     if (!item || item.kind === "committed" || item.kind === "uncommitted") return;
-    if (item.action === "focus") run("agent.focus", { terminal: item.ref });
+    if (item.action === "focus") showAgent(item.ref);
     else if (item.action === "peek") run("terminal.peek", { terminal: item.ref });
     else if (item.stories) this.openFeature(item);
     else if (item.kind === "ticket") this.openTicket(item, cx);
@@ -95,7 +95,7 @@ export class MainView {
     cx.spawn(async (cx) => {
       const { terminal, error } = await askCoordinator(item.ref, project.id);
       this.sent[item.ref] = error ? { error: true, text: `Gagal dikirim: ${error}` } : { text: "Terkirim. reii nyusun rencana, lalu nunggu persetujuan lu." };
-      if (terminal) run("agent.focus", { terminal });
+      if (terminal) showAgent(terminal);
       cx.notify();
     });
   }

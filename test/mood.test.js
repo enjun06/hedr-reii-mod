@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CHEER, nextMood } from "../mod/mood.js";
+import { CHEER, MOVE, moving, nextMood } from "../mod/mood.js";
 
 const run = (...steps) => steps.reduce((last, [address, status, now]) => nextMood(last, address, status, now), null);
 
@@ -27,4 +27,18 @@ test("tidak merayakan saat baru dibuka, pindah agent, atau belum ada agent", () 
 
 test("butuh user bukan selesai", () => {
   assert.equal(run(["t1", "working", 0], ["t1", "blocked", 100]).mood, "blocked");
+});
+
+test("avatar hanya bergerak sebentar setelah suasana berubah", () => {
+  const opened = run(["t1", "idle", 0], ["t1", "idle", 10]);
+  assert.equal(moving(opened, 10), false);
+  const busy = nextMood(opened, "t1", "working", 100);
+  assert.equal(moving(busy, 100), true);
+  const later = nextMood(busy, "t1", "working", 100 + MOVE);
+  assert.equal(moving(later, 100 + MOVE), false);
+  assert.equal(moving(nextMood(later, "t2", "working", 9000), 9000), false);
+  const cheer = nextMood(later, "t1", "idle", 10_000);
+  assert.deepEqual([cheer.mood, moving(cheer, 10_000)], ["done", true]);
+  const calm = nextMood(cheer, "t1", "idle", 10_000 + CHEER);
+  assert.deepEqual([calm.mood, moving(calm, 10_000 + CHEER)], ["idle", true]);
 });

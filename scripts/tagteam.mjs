@@ -48,5 +48,5 @@ async function callTools(calls) {
 
 const [mode, ...rest] = process.argv.slice(2);
 const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-const calls = mode === "item" ? [{ id: "item", name: "get_item", args: { ref: rest[0] } }] : planCalls(rest, day);
+const calls = mode === "item" ? [{ id: "item", name: "get_item", args: { ref: rest[0] } }] : planCalls(rest, day, mode === "tickets");
 console.log(JSON.stringify(await callTools(calls)));

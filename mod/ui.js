@@ -9,10 +9,12 @@ export const MONO = "JetBrains Mono";
 export const icon = (name, size = 14, color = palette().muted) =>
   svg(`mods/reii/icons/${name}.svg`).size(size).flex_none().text_color(color);
 
-export const spinner = (color = palette().accentText) => {
-  const el = icon("hex", 14, color);
-  return look().motion ? el.spin(1100) : el;
-};
+const STEPS = ["▘", "▝", "▗", "▖"];
+
+/** `frames` berjalan di native 4 kali per detik tanpa render ulang; `.spin()` menggambar jendela 30 kali per detik. */
+export const spinner = (color = palette().accentText) => (look().motion
+  ? div().w(14).flex_none().text_center().font_family(MONO).text_color(color).frames(STEPS, 250)
+  : icon("hex", 14, color));
 
 function gloss(height, top = palette().light ? "#ffffff99" : "#ffffff0d") {
   const rect = PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
@@ -43,7 +45,7 @@ export const glide = (el, ...properties) =>
 /** Untuk bidang besar seperti halaman: lebih pelan dan tidak memantul. */
 export const drift = (el, ...properties) => spring(el, { response: 420, damping: 1, epsilon: 0.5 }, properties);
 
-const spring = (el, policy, properties) => (look().motion ? properties.reduce((e, p) => e.spring(p, policy), el) : el);
+const spring = (el, policy, properties) => properties.reduce((e, p) => e.spring(p, policy), el);
 
 const CHAR = 7.2; // lebar satu huruf JetBrains Mono 12 px
 const tabWidth = ({ label, count }) => Math.ceil(50 + label.length * CHAR + Math.max(0, (count ?? "").length - 1) * 7);

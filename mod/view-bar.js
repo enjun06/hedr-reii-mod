@@ -2,8 +2,8 @@ import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, checking, nextCommand, notify, openOverlay, run, setShared, settings, shared, terminals, window as frame } from "herdr";
 import { look, setLook, writeTheme } from "./look.js";
-import { askClose, movePane, restorePanes, showOverview, shownProject, splitPane, tidyPanes, zoomPane } from "./panes.js";
-import { loadProjects, projectState, refreshAll, refreshStale, refreshTagteam } from "./store.js";
+import { askClose, movePane, restorePanes, showAgent, showOverview, shownProject, splitPane, stepReii, tidyPanes, zoomPane } from "./panes.js";
+import { loadProjects, projectState, refreshAll, refreshStale } from "./store.js";
 import { tint } from "./color.js";
 import { MONO, badge, icon, palette, spinner, tabs } from "./ui.js";
 import { activeProjects, dayPart, formatTokens, stamp } from "./view-model.js";
@@ -31,7 +31,7 @@ const split = (dir) => async (cx) => {
 
 const COMMANDS = {
   theme: () => setLook({ mode: look().mode === "dark" ? "light" : "dark" }),
-  settings: () => openOverlay({ mod: "reii", kind: "dialog", width: 560, props: { view: "settings" } }),
+  settings: () => openOverlay({ mod: "reii", kind: "dialog", width: 580, props: { view: "settings" } }),
   projects: () => openOverlay({ mod: "reii", kind: "dialog", width: 680, height: 620, props: { view: "projects" } }),
   worker: () => setShared("reii.workerOpen", !shared("reii.workerOpen")),
   refresh: refreshAll,
@@ -41,7 +41,7 @@ const COMMANDS = {
   zoomPane: (cx) => zoomPane(cx),
   // Di luar area split, kanan dan kiri ditangani layar utama.
   right: (cx) => movePane(cx, "right"), left: (cx) => movePane(cx, "left"),
-  up: (cx) => movePane(cx, "up") || run("agent.prev"), down: (cx) => movePane(cx, "down") || run("agent.next"),
+  up: (cx) => movePane(cx, "up") || stepReii(cx, -1), down: (cx) => movePane(cx, "down") || stepReii(cx, 1),
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`ws${n}`, () => openWorkspace(n - 1)])),
 };
 
@@ -50,7 +50,7 @@ export class BarView {
     this.width = 1600;
     writeTheme();
     if (!checking()) restorePanes();
-    cx.spawn(async () => { await loadProjects(); refreshStale(); await refreshTagteam({ onlyStale: true }); });
+    cx.spawn(async () => { await loadProjects(); refreshStale(); });
     cx.timer.every(20_000, (cx) => { if (frame()?.visible) { refreshStale(); cx.notify(); } });
     cx.spawn(async (cx) => { for (;;) { COMMANDS[await nextCommand()]?.(cx); cx.notify(); } });
   }
@@ -68,8 +68,8 @@ export class BarView {
     const workers = workerRows(terminals(), projectState().projects, Date.now());
     const working = workers.filter((w) => w.state === "kerja").length;
     const shown = agents();
-    const blocked = [...shown.filter((a) => a.status === "blocked").map((a) => ({ address: a.address, command: "agent.focus" })),
-      ...workers.filter((w) => w.state === "butuh" && !shown.some((a) => a.address === w.address)).map((w) => ({ address: w.address, command: "terminal.peek" }))];
+    const blocked = [...shown.filter((a) => a.status === "blocked").map((a) => ({ address: a.address, show: showAgent })),
+      ...workers.filter((w) => w.state === "butuh" && !shown.some((a) => a.address === w.address)).map((w) => ({ address: w.address, show: (terminal) => run("terminal.peek", { terminal }) }))];
     const tokens = shared("reii.tokens")?.data?.total;
     const press = (id, tip, onClick, ...inner) => h_flex().id(id).h(28).px(8).gap(6).flex_none().items_center().rounded(8).cursor_pointer().active((s) => s.opacity(0.7))
       .hover((s) => s.bg(c.hover)).tooltip(tip).on_mouse_down("left", (_e, cx) => cx.stop_propagation())
@@ -90,7 +90,7 @@ export class BarView {
       .child(h_flex().flex_1().min_w(0).justify_end().gap(4).items_center()
         .child(press("worker", "Worker (Alt+W)", COMMANDS.worker, working ? spinner() : icon("worker"), `${working} jalan`))
         .when(blocked.length, (el) => el.child(press("needs-you", "Buka agent yang menunggu",
-          () => run(blocked[0].command, { terminal: blocked[0].address }), badge(`${blocked.length} NEEDS YOU`, "warn"))))
+          () => blocked[0].show(blocked[0].address), badge(`${blocked.length} NEEDS YOU`, "warn"))))
         .child(h_flex().px(8).gap(6).flex_none().items_center().child(icon("token")).child(formatTokens(tokens)))
         .child(press("theme", "Ganti light atau dark (Alt+T)", COMMANDS.theme, icon(c.light ? "moon" : "sun")))
         .child(press("settings", "Setting tampilan", COMMANDS.settings, icon("settings")))
